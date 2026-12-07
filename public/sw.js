@@ -1,4 +1,4 @@
-const VERSION = 'v39';
+const VERSION = 'v40';
 const CACHE = `npo-${VERSION}`;
 const STATIC_CACHE = `npo-static-${VERSION}`;
 const DYNAMIC_CACHE = `npo-dynamic-${VERSION}`;

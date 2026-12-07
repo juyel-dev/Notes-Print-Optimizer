@@ -13,7 +13,7 @@ Print Optimizer processes your files **entirely on your device** using your brow
 - **Utility** (QR Studio): QR generation (`qrcode` + styling) and scanning (camera/image/paste via `html5-qrcode`) run locally — camera frames never leave your device.
 - **Text tools** (Word Counter, Case Converter): string transforms run locally.
 
-Your files are **not uploaded** to any server, and no copy is stored remotely. The only exception is something you do on purpose: ticking **Attach Processed PDF** when you send feedback (see section 4). The app works **offline** as a PWA (`sw.js v39` caches 14 tool routes + assets).
+Your files are **not uploaded** to any server, and no copy is stored remotely. The only exception is something you do on purpose: ticking **Attach Processed PDF** when you send feedback (see section 4). The app works **offline** as a PWA (`sw.js v40` caches 14 tool routes + assets).
 
 ## 2. Data we do not collect
 

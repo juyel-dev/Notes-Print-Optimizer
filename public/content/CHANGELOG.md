@@ -4,6 +4,10 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Performance
+
+- **Pixel kernels (WASM) are 1.3-2.4x faster, output byte-identical.** `wasm/Cargo.toml` built with `opt-level = "z"` (smallest size), which switches off loop vectorisation and inlining; now `opt-level = 3`. The binary grows 31.6 KB to 38.6 KB. Measured in Node on 1600x2400 pages (median of 5, three runs): `process_page` dark 1.2-1.6x, light 1.7-2.3x; `unsharp_mask` 1.9-2.1x; HSV/classify 1.0-1.4x. Proof of no quality change: 792 old-vs-new comparisons (committed binary vs new binary) covering every exported kernel, 4 page types (dark, light, noise, flat), 9 sizes from 1x1 to 1600x2400 (odd widths included) and all `process_page` mode/kernel-size combinations gave byte-identical output (floats compared with `Object.is`). Service worker bumped to `v40` so installed apps replace the cached binary. Considered and rejected: a second `+simd128` build with a hand-written SIMD `ink_coverage` (PR #191) gave no measurable gain over `opt-level = 3` (the SIMD path only runs on images under ~200k pixels) and added a second bundle, so it was not adopted.
+
 ### Changed
 
 - **Share cards (OG images) now live in this repo.** The cards moved from the separate image repo / CDN into `public/og/` and are served from the app's own origin. No external image repo is needed any more.
