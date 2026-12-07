@@ -233,6 +233,42 @@ html, body {
   max-width: 100%;
 }
 
+/* Landing hero — Stitch-inspired dot-grid canvas texture. Derived from the
+   existing ink token so light/dark stay on-palette; opacity is deliberately
+   tiny. The ::before pseudo-element is decorative and is not exposed to the
+   accessibility tree, and being absolutely positioned it causes no CLS. */
+.hero-dot-grid {
+  --hero-dot-opacity: 10%;
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme='light'] .hero-dot-grid {
+  --hero-dot-opacity: 14%;
+}
+
+.hero-dot-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--color-ink) var(--hero-dot-opacity), transparent) 1px,
+    transparent 1.4px
+  );
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+}
+
+@media (max-width: 639px) {
+  .hero-dot-grid::before {
+    background-size: 16px 16px;
+  }
+}
+
 .app-shell-bg {
   overflow-x: clip;
 }
