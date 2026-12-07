@@ -1,5 +1,7 @@
+import { supportsWasmSimd } from '../wasm/loader';
 import { WorkerPool } from './pool';
-import type { WorkerType } from './protocol';
+import type { ComputeBackend, WorkerType } from './protocol';
+import { detectWebGpuSupport, isWebGpuEnvironment } from './webgpuBackend';
 
 function canUseWorkers(): boolean {
   return typeof Worker !== 'undefined' && typeof window !== 'undefined';
@@ -74,10 +76,19 @@ export class WorkerManager {
     return canUseOffscreenCanvas();
   }
 
+  async detectBestBackend(): Promise<ComputeBackend> {
+    if (await detectWebGpuSupport()) {
+      return 'webgpu';
+    }
+    return supportsWasmSimd() ? 'wasm-simd' : 'wasm';
+  }
+
   getCapabilities() {
     return {
       workers: this.useWorkers,
       offscreenCanvas: canUseOffscreenCanvas(),
+      wasmSimd: supportsWasmSimd(),
+      webgpu: isWebGpuEnvironment(),
       poolSize: this.pool ? this.pool.getStats().poolSize : 0,
     };
   }

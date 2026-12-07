@@ -3,30 +3,66 @@ import { jsKernels } from './jsFallback';
 
 let wasmModule: IWasmKernels | null = null;
 let initPromise: Promise<IWasmKernels> | null = null;
+let simdActive = false;
 
 function basePath(): string {
   return process.env.NEXT_PUBLIC_BASE_PATH || '';
 }
 
+/**
+ * Feature-detects WebAssembly 128-bit SIMD (`simd128`) support using a minimal
+ * valid `v128.const` module without throwing in older engines.
+ */
+export function supportsWasmSimd(): boolean {
+  if (typeof WebAssembly === 'undefined' || typeof WebAssembly.validate !== 'function') {
+    return false;
+  }
+  const simdProbe = new Uint8Array([
+    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+    0x01, 0x05, 0x01, 0x60, 0x00, 0x01, 0x7b,
+    0x03, 0x02, 0x01, 0x00,
+    0x0a, 0x0a, 0x01, 0x08, 0x00, 0x41, 0x00, 0xfd, 0x0f, 0xfd, 0x62, 0x0b,
+  ]);
+  try {
+    return WebAssembly.validate(simdProbe);
+  } catch {
+    return false;
+  }
+}
+
+async function importWasmBundle(glueName: string, binaryName: string): Promise<Record<string, unknown>> {
+  const glueUrl = `${basePath()}/wasm/${glueName}`;
+  const wasm = await import(/* webpackIgnore: true */ glueUrl);
+
+  if (typeof wasm.default === 'function') {
+    try {
+      await wasm.default();
+    } catch {
+      const resp = await fetch(`${basePath()}/wasm/${binaryName}`);
+      if (!resp.ok) {
+        throw new Error(`Failed to fetch ${binaryName}: ${resp.status}`);
+      }
+      const mod = await WebAssembly.compile(await resp.arrayBuffer());
+      wasm.initSync({ module_or_path: mod });
+    }
+  }
+  return wasm as Record<string, unknown>;
+}
+
 async function loadWasm(): Promise<IWasmKernels | null> {
   try {
-    // The wasm-pack glue (npo_wasm.js) is served from public/wasm/.
-    // `webpackIgnore` keeps this as a native runtime import (not bundled),
-    // so the generated glue can be committed and served as a static asset.
-    const glueUrl = `${basePath()}/wasm/npo_wasm.js`;
-    const wasm = await import(/* webpackIgnore: true */ glueUrl);
-
-    // Initialise the module. The default export fetches npo_wasm_bg.wasm
-    // relative to the glue file (same public/wasm/ directory).
-    if (typeof wasm.default === 'function') {
+    let wasm: Record<string, unknown> | null = null;
+    if (supportsWasmSimd()) {
       try {
-        await wasm.default();
+        wasm = await importWasmBundle('npo_wasm_simd.js', 'npo_wasm_simd_bg.wasm');
+        simdActive = true;
       } catch {
-        // Fallback: compile the binary ourselves and hand it to initSync.
-        const resp = await fetch(`${basePath()}/wasm/npo_wasm_bg.wasm`);
-        const mod = await WebAssembly.compile(await resp.arrayBuffer());
-        wasm.initSync({ module_or_path: mod });
+        simdActive = false;
       }
+    }
+    if (!wasm) {
+      wasm = await importWasmBundle('npo_wasm.js', 'npo_wasm_bg.wasm');
+      simdActive = false;
     }
 
     const exports = wasm as {
@@ -68,21 +104,15 @@ async function loadWasm(): Promise<IWasmKernels | null> {
         return exports.ink_coverage(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), pixelCount, threshold);
       },
     };
-    // Only expose the monolithic processPage when the binary actually exports
-    // `process_page`. Older builds lack it; callers feature-detect via
-    // `typeof kernels.processPage === 'function'` and fall back to the
-    // per-kernel WASM/JS path, so this must not be defined unconditionally.
     if (typeof exports.process_page === 'function') {
       kernels.processPage = (rgba, width, height, invertModeSmart, isDark, dilationKs, sharpenAmount) =>
         exports.process_page(rgba, width, height, invertModeSmart, isDark, dilationKs, sharpenAmount);
     }
-    // Same for the 1-channel BW unsharp (older binaries lack it).
     if (typeof exports.unsharp_mask_bw === 'function') {
       kernels.unsharpMaskBW = (data, w, h, amt) => {
         exports.unsharp_mask_bw(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), w, h, amt);
       };
     }
-    // Same for the fused single-pass classifier (older binaries lack it).
     if (typeof exports.classify_fused === 'function') {
       kernels.classifyFused = (rgba, pixelCount) =>
         exports.classify_fused(new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength), pixelCount);
@@ -110,4 +140,8 @@ export function getKernels(): IWasmKernels {
 
 export function isWasmLoaded(): boolean {
   return wasmModule !== null;
+}
+
+export function isWasmSimdActive(): boolean {
+  return simdActive;
 }

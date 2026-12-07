@@ -2,14 +2,15 @@
  * pixel.worker - Web Worker for pixel processing.
  *
  * Production optimizations:
- *  - Removed dead bufferedPages array (was never consumed, leaked memory)
- *  - Direct postMessage with transferable buffer (zero-copy to main thread)
- *  - Lazy WASM initialization (only on first task)
+ * - Removed dead bufferedPages array (was never consumed, leaked memory)
+ * - Direct postMessage with transferable buffer (zero-copy to main thread)
+ * - Lazy WASM (SIMD-preferred) & optional WebGPU initialization
  */
 import { calculateInkCoverage, setWasmKernelsHooks } from '../kernels';
 import { processPageWithWhiteBoxHeal } from '../kernels/whiteBox';
-import { ensureWasmKernels } from '../wasm/loader';
-import type { WorkerRequest, WorkerResponse } from './protocol';
+import { ensureWasmKernels, isWasmSimdActive } from '../wasm/loader';
+import { processSimpleInvertWebGpu } from './webgpuBackend';
+import type { ComputeBackend, WorkerRequest, WorkerResponse } from './protocol';
 
 const workerSelf = self as unknown as DedicatedWorkerGlobalScope;
 let initialized = false;
@@ -43,29 +44,54 @@ workerSelf.onmessage = async (e: MessageEvent<WorkerRequest>) => {
     try {
       await ensureInit();
       const srcData = new Uint8ClampedArray(task.buffer);
-      /* Kernel process + auto white-box heal (dark pages). Regions travel
-         with the result for UI badges / future manual editor. */
-      const healed = processPageWithWhiteBoxHeal(srcData, task.width, task.height, task.params, task.profile);
-      const result = { buffer: healed.buffer, width: healed.width, height: healed.height };
+      let backendUsed: ComputeBackend = isWasmSimdActive() ? 'wasm-simd' : 'wasm';
+      let resultBuffer: ArrayBuffer | null = null;
+      let resultWidth = task.width;
+      let resultHeight = task.height;
+      let whiteBoxRegions: Array<{ x: number; y: number; width: number; height: number }> | undefined;
+      let preservationGuardTriggered: boolean | undefined;
+
+      // Fast WebGPU compute path when explicitly requested for simple dark-note inversion
+      if (task.preferredBackend === 'webgpu' && task.params.invertMode === 'simple') {
+        const bgThresh = (task.params.backgroundWhiteningThreshold ?? 45) / 255;
+        const contrast = task.params.contrastEnhancement ?? 1.15;
+        const gpuOut = await processSimpleInvertWebGpu(srcData, task.width, task.height, bgThresh, contrast);
+        if (gpuOut) {
+          resultBuffer = gpuOut;
+          backendUsed = 'webgpu';
+        }
+      }
+
+      if (!resultBuffer) {
+        /* Kernel process + auto white-box heal (dark pages). Regions travel
+           with the result for UI badges / future manual editor. */
+        const healed = processPageWithWhiteBoxHeal(srcData, task.width, task.height, task.params, task.profile);
+        resultBuffer = healed.buffer;
+        resultWidth = healed.width;
+        resultHeight = healed.height;
+        whiteBoxRegions = healed.whiteBoxRegions;
+        preservationGuardTriggered = healed.preservationGuardTriggered;
+      }
 
       /* Zero-copy ink coverage on raw buffers */
       const inkBefore = calculateInkCoverage(srcData);
-      const inkAfter = calculateInkCoverage(result.buffer);
+      const inkAfter = calculateInkCoverage(resultBuffer);
 
       const response: WorkerResponse = {
         type: 'PIXEL_PROCESSED',
         taskId: task.taskId,
         pageIndex: task.pageIndex,
-        buffer: result.buffer,
-        width: result.width,
-        height: result.height,
+        buffer: resultBuffer,
+        width: resultWidth,
+        height: resultHeight,
         inkBefore,
         inkAfter,
-        whiteBoxRegions: healed.whiteBoxRegions,
-        preservationGuardTriggered: healed.preservationGuardTriggered,
+        backendUsed,
+        whiteBoxRegions,
+        preservationGuardTriggered,
       };
       /* Transfer buffer ownership to main thread (zero-copy) */
-      workerSelf.postMessage(response, [result.buffer]);
+      workerSelf.postMessage(response, [resultBuffer]);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       workerSelf.postMessage({ type: 'ERROR', taskId: task.taskId, error: message } satisfies WorkerResponse);

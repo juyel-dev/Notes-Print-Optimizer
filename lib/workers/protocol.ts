@@ -1,11 +1,15 @@
 export type WorkerType = 'pixel' | 'compose' | 'render';
 
+export type ComputeBackend = 'webgpu' | 'wasm-simd' | 'wasm';
+
 export interface PixelTask {
   taskId: string;
   pageIndex: number;
   buffer: ArrayBuffer;
   width: number;
   height: number;
+  /** Optional compute backend preference; falls back automatically if unavailable. */
+  preferredBackend?: ComputeBackend;
   params: {
     invertMode: 'smart' | 'simple' | 'none';
     bannerCropTopPct: number;
@@ -66,7 +70,7 @@ export type WorkerRequest =
   | { type: 'TERMINATE' };
 
 export type WorkerResponse =
-  | { type: 'PIXEL_PROCESSED'; taskId: string; pageIndex: number; buffer: ArrayBuffer; width: number; height: number; inkBefore: number; inkAfter: number; whiteBoxRegions?: Array<{ x: number; y: number; width: number; height: number }>; preservationGuardTriggered?: boolean }
+  | { type: 'PIXEL_PROCESSED'; taskId: string; pageIndex: number; buffer: ArrayBuffer; width: number; height: number; inkBefore: number; inkAfter: number; backendUsed?: ComputeBackend; whiteBoxRegions?: Array<{ x: number; y: number; width: number; height: number }>; preservationGuardTriggered?: boolean }
   | { type: 'SHEET_COMPOSED'; taskId: string; sheetIndex: number; buffer: ArrayBuffer; width: number; height: number }
   | { type: 'PONG' }
   | { type: 'BUFFER_STATS'; bufferedCount: number; maxBuffered: number }
