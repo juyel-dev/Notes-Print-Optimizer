@@ -35,7 +35,7 @@ A quick look at the latest.
 - **Case Converter** — 11 formats (UPPER, lower, Title, camel, snake, kebab…), one-tap.
 - **N-up PDF** — 1/2/4/6/9 pages per sheet, A4/Letter, portrait/landscape — auto-merge + live top→bottom preview.
 
-All tools are deep-linkable (`/tools/<slug>/`), offline-cached (`sw.js v39`), and searchable.
+All tools are deep-linkable (`/tools/<slug>/`), offline-cached (`sw.js v40`), and searchable.
 
 ### Premium landing — Emerald
 

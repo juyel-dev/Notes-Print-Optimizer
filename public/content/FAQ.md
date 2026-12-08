@@ -12,7 +12,7 @@ No. Free, no sign-up. Open and use.
 PDFs for all PDF tools; JPG/PNG/WebP for `Image to PDF` and `PDF to Images`; text for word/case tools; camera/image for QR scan.
 
 **Does it work offline?**
-Yes. After first load it is a Progressive Web App. All 14 tools work offline (precached `sw.js v39`).
+Yes. After first load it is a Progressive Web App. All 14 tools work offline (precached `sw.js v40`).
 
 ---
 

@@ -138,6 +138,6 @@ Paste text → tap **UPPERCASE / lowercase / Title Case / Sentence case / camelC
 
 ## Offline, privacy & help
 
-- **Offline:** after first load, all 14 tools work offline (PWA, `sw.js v39`). Look for *Install* in the menu for Add to Home Screen.
+- **Offline:** after first load, all 14 tools work offline (PWA, `sw.js v40`). Look for *Install* in the menu for Add to Home Screen.
 - **Privacy:** no upload — see **Privacy Policy**. Clear local data via **Menu → Privacy → Clear Cache**.
 - **Help:** **FAQ** in the menu, or contact [myself.juyel.dev@gmail.com](mailto:myself.juyel.dev@gmail.com) / [Telegram](https://t.me/PrintOptimizer_chat).

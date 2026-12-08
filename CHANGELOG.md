@@ -93,6 +93,8 @@
 
 ### Performance
 
+- **Pixel kernels (WASM) are 1.3-2.4x faster, output byte-identical.** `wasm/Cargo.toml` built with `opt-level = "z"` (smallest size), which switches off loop vectorisation and inlining; now `opt-level = 3`. The binary grows 31.6 KB to 38.6 KB. Measured in Node on 1600x2400 pages (median of 5, three runs): `process_page` dark 1.2-1.6x, light 1.7-2.3x; `unsharp_mask` 1.9-2.1x; HSV/classify 1.0-1.4x. Proof of no quality change: 792 old-vs-new comparisons (committed binary vs new binary) covering every exported kernel, 4 page types (dark, light, noise, flat), 9 sizes from 1x1 to 1600x2400 (odd widths included) and all `process_page` mode/kernel-size combinations gave byte-identical output (floats compared with `Object.is`). Service worker bumped to `v40` so installed apps replace the cached binary. Considered and rejected: a second `+simd128` build with a hand-written SIMD `ink_coverage` (PR #191) gave no measurable gain over `opt-level = 3` (the SIMD path only runs on images under ~200k pixels) and added a second bundle, so it was not adopted.
+
 - **Lighthouse CI no longer blocks every PR push.** `.github/workflows/lighthouse.yml`'s `lighthouse` and `budget` jobs (6-10 min combined) were running on every `pull_request` push, on top of the fast `ci` job — slowing down active-development iteration for a check that only matters right before shipping. Now triggers on `push` to `main`/`master` and `workflow_dispatch` only; `ci.yml` (lint/typecheck/test/build/smoke) stays on every PR for fast feedback. The `budget` job's 13-route check also moved from one job looping over all routes sequentially to a matrix strategy (one job per route, all in parallel) — same coverage, much less wall-clock time on the runs that do happen.
 
 ### Changed
