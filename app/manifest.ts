@@ -26,6 +26,16 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait-primary',
     categories: ['education', 'productivity', 'utilities'],
     prefer_related_applications: false,
+    /* Android "Share -> Print Optimizer" for PDFs (WhatsApp, Files, Drive...). The POST is answered by
+       public/sw.js (a static host cannot) and lands in Dark Print. Keep `action` in sync with SHARE_ACTION there. */
+    share_target: {
+      action: `${basePath}/share-target/`,
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: {
+        files: [{ name: 'files', accept: ['application/pdf', '.pdf'] }],
+      },
+    },
     icons: [
       {
         src: `${basePath}/icon-192-v2.png`,

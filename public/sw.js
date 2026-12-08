@@ -7,6 +7,17 @@ const DYNAMIC_CACHE = `npo-dynamic-${VERSION}`;
 const BASE = self.location.pathname.replace(/\/sw\.js$/, '') || '';
 const OFFLINE_URL = `${BASE}/offline/`;
 
+// Web Share Target (manifest share_target): a PDF shared from WhatsApp / a file manager arrives as a
+// multipart POST to SHARE_ACTION. A static host cannot answer that POST, so the SW answers it: it parks
+// the file in a dedicated cache and 303-redirects to Dark Print, which takes the file out again
+// (lib/services/SharedFileService.ts). The cache name is unversioned on purpose so a SW update never
+// deletes a share that has not been picked up yet. Keep both files' constants in sync.
+const SHARE_CACHE = 'npo-share';
+const SHARE_ACTION = `${BASE}/share-target/`;
+const SHARE_DEST = `${BASE}/tools/dark-print/`;
+const SHARE_MAX_BYTES = 150 * 1024 * 1024;
+const SHARE_MAX_FILES = 10;
+
 // Deliberate decision (architecture review, Aug 2026): every public tool
 // route is precached. Each page is a few KB of static HTML (<60 KB total),
 // and offline deep-linking is a core product promise ("100% Offline").
@@ -65,7 +76,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      const keep = new Set([CACHE, STATIC_CACHE, DYNAMIC_CACHE]);
+      const keep = new Set([CACHE, STATIC_CACHE, DYNAMIC_CACHE, SHARE_CACHE]);
       await Promise.all(
         keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)),
       );
@@ -74,9 +85,63 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// ---- Share target ----
+function isPdfFile(file) {
+  return typeof file !== 'string' && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''));
+}
+
+async function receiveSharedFiles(request) {
+  const redirect = (flag) => Response.redirect(`${self.location.origin}${SHARE_DEST}?shared=${flag}`, 303);
+  try {
+    const form = await request.formData();
+    const files = form
+      .getAll('files')
+      .filter((file) => isPdfFile(file) && file.size > 0 && file.size <= SHARE_MAX_BYTES)
+      .slice(0, SHARE_MAX_FILES);
+    if (files.length === 0) return redirect('none');
+    const cache = await caches.open(SHARE_CACHE);
+    // A newer share replaces an un-taken older one, so user files never pile up in storage.
+    for (const key of await cache.keys()) await cache.delete(key);
+    const stamp = Date.now();
+    await Promise.all(
+      files.map((file, index) =>
+        cache.put(
+          new Request(`${self.location.origin}${BASE}/__shared__/${stamp}-${index}`),
+          new Response(file, {
+            headers: {
+              'Content-Type': 'application/pdf',
+              'x-file-name': encodeURIComponent(file.name || 'shared.pdf'),
+              'x-shared-at': String(stamp),
+            },
+          }),
+        ),
+      ),
+    );
+    return redirect(String(files.length));
+  } catch {
+    return redirect('err');
+  }
+}
+
 // ---- Fetch ----
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+
+  // The ONLY non-GET request this SW handles is the share-target POST (exact path). Everything else
+  // falls through to the GET-only guard below. A GET to the same path (someone opening the URL by
+  // hand) is bounced to the tool instead of a 404.
+  const requestPath = new URL(request.url).pathname;
+  if (requestPath === SHARE_ACTION && new URL(request.url).origin === self.location.origin) {
+    if (request.method === 'POST') {
+      event.respondWith(receiveSharedFiles(request));
+      return;
+    }
+    if (request.method === 'GET') {
+      event.respondWith(Response.redirect(`${self.location.origin}${SHARE_DEST}`, 303));
+      return;
+    }
+  }
+
   // GET-only guard: this also means the feedback submission's POST to the
   // Google Apps Script endpoint (connect-src) is never touched by any cache
   // strategy below, including the stale-while-revalidate catch-all further
