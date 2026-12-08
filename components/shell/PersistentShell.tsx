@@ -8,6 +8,7 @@ import { ProcessingModal } from '@/components/ProcessingModal';
 import { PlatformUIOrchestrator } from '@/components/views/PlatformUIOrchestrator';
 import { CommandPalette } from '@/components/CommandPalette';
 import { usePageHandlers } from '@/lib/workflow/usePageHandlers';
+import { useSharedFileIntake } from '@/lib/workflow/hooks/useSharedFileIntake';
 import { useMonitor } from '@/lib/monitoring/useMonitor';
 import { ToastProvider } from '@/components/shared/Toast';
 import { SeoVisibilityContext } from '@/components/seo/SeoVisibilityContext';
@@ -106,6 +107,9 @@ export function PersistentShell({ children }: { children: React.ReactNode }) {
     handleEnhanceLayoutHandoff,
     progressiveThumbnails,
   } = usePageHandlers();
+
+  // Android "Share -> Print Optimizer": public/sw.js parks the PDF and redirects to /tools/dark-print/?shared=N
+  useSharedFileIntake(handleFilesUpload, actions.setError);
 
   /** Enhance -> N-Up: land inside the dark-print tool via its route, without
    * its pipeline chrome (stepper/back-to-optimize) — see arrivedViaEnhance. */

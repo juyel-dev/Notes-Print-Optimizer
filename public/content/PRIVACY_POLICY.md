@@ -27,7 +27,7 @@ Your files are **not uploaded** to any server, and no copy is stored remotely. T
 To make the app work, small amounts of data may be stored locally in your browser:
 
 - **IndexedDB / Cache Storage** — temporary page data and cached assets so processing can resume and the app can load offline.
-- **Service Worker** — caches the app shell and the 14 tool routes for offline use. It only handles same-site GET requests and never caches your documents.
+- **Service Worker** — caches the app shell and the 14 tool routes for offline use. It handles same-site GET requests and never caches your documents, with one exception you trigger yourself: on Android, if you use **Share → Print Optimizer** on a PDF, the file is held briefly in this browser's Cache Storage so the tool can pick it up. It is deleted the moment the tool takes it (or after 30 minutes if it is never picked up), a newer share replaces an older one, and it is never uploaded anywhere.
 - **LocalStorage** — theme preference `po:theme` (dark `#020617` vs light `#f4f6fb`) and recent tool state (ephemeral).
 
 This data stays on your device. Remove it anytime via **Menu → Privacy → Clear Cache**, or via browser *Clear site data*.

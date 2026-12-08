@@ -21,6 +21,8 @@ This guide covers **every tool**. Tip: use the **search box** at the top — typ
 3. **Layout** — Pick grid `1/2/4/6/8/10-up` (and later N-up tool for `9-up`), paper size/orientation, margins, borders/page numbers. Apply.
 4. **Export** — Download print-ready PDF. Tip: print double-sided for max saving.
 
+**Tip (Android, installed app): share a PDF straight in.** In WhatsApp, Files or Drive, open a PDF, tap **Share**, and pick **Print Optimizer**. It opens in this tool with your PDF already added. This needs the app installed from Chrome (an app installed before this update may need a day or a reinstall to show up in the share sheet). iPhone/Safari does not support this yet, so use *Select PDF Files* there.
+
 ### 2) Enhance Light PDF (for faint scans)
 
 1. Upload light-background / faint handwritten or scanned PDFs.

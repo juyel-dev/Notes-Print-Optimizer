@@ -51,7 +51,7 @@ Suite: Vitest (unit/golden) + Playwright (smoke, routing, a11y, PDF-tool flows).
 
 - **Theme:** Cobalt Ink + Marigold `#5B7FFF/#3654D9/#F2A93C` + glass. Rebrand 2026-09 — Emerald/Mint/Teal/Cyan retired (see CHANGELOG). Do NOT reintroduce violet/indigo (`#243BFF`/`#4338ca`) or the old teal/cyan (`#14B8A6`/`#06B6D4`) as primary/accent — those are now retired brand hexes too.
 - **Icons:** `public/icon-master.png` → `scripts/apply-icon-art.mjs` → `icon-*-v2.png` — never reuse name.
-- **SW:** `public/sw.js v40` — precaches `/, /offline/, 14×/tools/<slug>/, icons, vendor/pdf*.mjs, wasm/*`. Bump `VERSION` on precache change.
+- **SW:** `public/sw.js v40` — precaches `/, /offline/, 14×/tools/<slug>/, icons, vendor/pdf*.mjs, wasm/*`. Bump `VERSION` on precache change. SW answers exactly one non-GET: the share-target POST to `/share-target/` (manifest `share_target`; parks PDFs in the unversioned `npo-share` cache, `SharedFileService` takes them out). Never widen that match; the feedback POST must stay untouched.
 
 ## 6. What NOT to do
 
