@@ -1,34 +1,39 @@
-import { describe, it, expect, beforeAll } from 'vitest';
-import { ensureWasmKernels, getKernels, isWasmLoaded } from '../../lib/wasm/loader';
+// @vitest-environment node
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { getKernels, isWasmLoaded } from '../../lib/wasm/loader';
+import { loadRealWasmKernels, restoreRealWasmEnv, seededRandom } from '../helpers/loadRealWasm';
 import { jsKernels } from '../../lib/wasm/jsFallback';
 import type { IWasmKernels } from '../../lib/wasm/types';
 
 let wasmKernels: IWasmKernels;
 
 beforeAll(async () => {
-  try {
-    wasmKernels = await ensureWasmKernels();
-  } catch {
-    wasmKernels = jsKernels;
-  }
+  // Real binary, through the production loader. Throws if it silently fell back to JS: the previous
+  // try/catch-to-jsKernels made every test below compare JS with JS and pass vacuously.
+  wasmKernels = await loadRealWasmKernels();
+  expect(wasmKernels).not.toBe(jsKernels);
 }, 30000);
+
+const rnd = seededRandom(20260101); // deterministic: Math.random() made failures unreproducible
 
 function randomMask(w: number, h: number, density = 0.15): Uint8Array {
   const m = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) m[i] = Math.random() < density ? 1 : 0;
+  for (let i = 0; i < w * h; i++) m[i] = rnd() < density ? 1 : 0;
   return m;
 }
 
 function randomRGBA(w: number, h: number): Uint8ClampedArray {
   const d = new Uint8ClampedArray(w * h * 4);
   for (let i = 0; i < w * h; i++) {
-    d[i * 4] = Math.floor(Math.random() * 256);
-    d[i * 4 + 1] = Math.floor(Math.random() * 256);
-    d[i * 4 + 2] = Math.floor(Math.random() * 256);
+    d[i * 4] = Math.floor(rnd() * 256);
+    d[i * 4 + 1] = Math.floor(rnd() * 256);
+    d[i * 4 + 2] = Math.floor(rnd() * 256);
     d[i * 4 + 3] = 255;
   }
   return d;
 }
+
+afterAll(() => restoreRealWasmEnv());
 
 describe('Rust WASM vs JS Fallback Parity', () => {
   it('rgbToHsvBatch should match jsKernels', () => {

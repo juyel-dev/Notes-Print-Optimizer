@@ -57,6 +57,7 @@ Suite: Vitest (unit/golden) + Playwright (smoke, routing, a11y, PDF-tool flows).
 
 - Do not push to `juyel-dev:main` directly.
 - Do not regen goldens without `PDF_UPDATE_GOLDENS=1` + justification (`tests/fixtures/pdf/pdfGoldens.json` byte-exact).
+- Same for the WASM binary: `WASM_UPDATE_GOLDENS=1` + justification (`tests/fixtures/wasm/wasmGoldens.json`). A wasm test must load the real binary via `tests/helpers/loadRealWasm.ts` — plain `ensureWasmKernels()` silently falls back to JS under vitest.
 - Do not change engine default (`npo-pixel-v2` sequential is prod; V1 parallel 2.4× slower / 11× mem).
 - Do not add network calls — `app/layout.tsx` CSP allows only `script.google.com` (feedback) + self/blob/data/wasm-unsafe-eval.
 - Do not edit `out/`; do not commit secrets.
