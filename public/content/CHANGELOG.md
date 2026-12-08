@@ -28,6 +28,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ### Fixed
 
+- **"Ink saved" now means the same thing everywhere.** The page slider badge showed the difference in percentage *points* (85% -> 10% coverage = "~75%") while the optimize summary and export metrics showed the *relative* drop (88%): the same page, two numbers, and points understate light notes (8% -> 4% coverage is half the ink but read "~4%"). Everything now goes through one function, `lib/optimizer/inkMath.ts` (`inkReductionPct` / `documentInkReductionPct`): relative drop, pinned-original pages save nothing, `null` (badge hidden) instead of "~0%" when a page had no ink. The badge reads "~88% less ink" with a tooltip that says it is an estimate of printed area, not a measurement of real ink or toner. Document-level numbers are unchanged. 20 tests, mutation-checked.
+
 - QR Scanner no longer saves Wi-Fi QR payloads (which contain network passwords) in persistent browser history. Wi-Fi results remain available in the current session; older saved Wi-Fi entries are filtered when history loads.
 
 - Batch cache writes now calculate required eviction space from net size growth, so a smaller page in the same batch offsets a larger one instead of unnecessarily evicting unrelated cached pages.

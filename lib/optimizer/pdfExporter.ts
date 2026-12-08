@@ -1,3 +1,4 @@
+import { inkReductionPct } from './inkMath';
 import { PDFDocument } from 'pdf-lib';
 import { LayoutEngine } from './layoutEngine';
 import { memoryManager } from './memoryManager';
@@ -435,9 +436,7 @@ export class PdfExporter {
      * ink-consumption measurement. Keep the fallback at 0 rather than inventing
      * a percentage when the denominator is unavailable.
      */
-    const inkSaved = avgBefore > 0
-      ? Math.max(0, Math.round(((avgBefore - avgAfter) / avgBefore) * 100))
-      : 0;
+    const inkSaved = inkReductionPct(avgBefore, avgAfter) ?? 0;
 
     const originalBytes = opts?.mergedPdfBytes?.byteLength ?? 0;
     const processedPixels = activePages.reduce(
