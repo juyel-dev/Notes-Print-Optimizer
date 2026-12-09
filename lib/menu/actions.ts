@@ -5,7 +5,8 @@
 
 /**
  * Best-effort privacy action: clear service-worker caches, the optimizer's
- * IndexedDB cache and any tracked blob URLs. Heavy modules are imported
+ * IndexedDB cache, any tracked blob URLs and the remembered print settings
+ * (localStorage `npo.settings.v1`; the theme preference is left alone). Heavy modules are imported
  * lazily so the drawer itself stays cheap.
  *
  * Returns a result object so callers can distinguish full success from a
@@ -14,7 +15,7 @@
 export async function clearAppCaches(): Promise<{ ok: boolean; message: string }> {
   let clearedCaches = 0;
   let failedSteps = 0;
-  const TOTAL_STEPS = 4;
+  const TOTAL_STEPS = 5;
 
   // 1. Browser Cache Storage (service worker / static caches)
   try {
@@ -35,7 +36,13 @@ export async function clearAppCaches(): Promise<{ ok: boolean; message: string }
     memoryManager.revokeAllBlobUrls();
   } catch { failedSteps++; }
 
-  // 3. In-memory markdown cache used by the drawer
+  // 3. Remembered print settings (the menu promises "Remove stored data")
+  try {
+    const { clearSavedSettings } = await import('../workflow/savedSettings');
+    clearSavedSettings();
+  } catch { failedSteps++; }
+
+  // 4. In-memory markdown cache used by the drawer
   try {
     const { clearContentCache } = await import('./contentLoader');
     clearContentCache();
