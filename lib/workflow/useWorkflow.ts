@@ -61,6 +61,11 @@ export interface WorkflowActions {
     optimizationTimeMs?: number;
     layoutTimeMs?: number;
   }) => void;
+  hydrateSettings: (settings: {
+    masterParams: ProcessingParameters;
+    processingToggles: ProcessingToggleState;
+    layoutConfig: LayoutConfig;
+  }) => void;
   resetWorkflow: () => void;
 }
 
@@ -128,6 +133,7 @@ export function useWorkflow(): {
       setFeedbackSubmitted: (submitted) =>
         dispatch({ type: 'SET_FEEDBACK_SUBMITTED', submitted }),
       setTiming: (timing) => dispatch({ type: 'SET_TIMING', ...timing }),
+      hydrateSettings: (settings) => dispatch({ type: 'HYDRATE_SETTINGS', ...settings }),
       resetWorkflow: () => dispatch({ type: 'RESET_WORKFLOW' }),
     }),
     [dispatch]
