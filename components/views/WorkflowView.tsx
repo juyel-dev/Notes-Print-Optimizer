@@ -24,6 +24,7 @@ import { EmptyPhaseState } from '@/components/shared/EmptyPhaseState';
 import { buildExcludedSet } from '@/lib/workflow/phaseUtils';
 import { PrintLayoutStep } from '@/components/layout/PrintLayoutStep';
 import { LayoutService } from '@/lib/services/LayoutService';
+import { documentInkReductionPct } from '@/lib/optimizer/inkMath';
 import { ExportService } from '@/lib/services/ExportService';
 import type { NupOptions } from '@/lib/nup/nupLayout';
 import type { BuildResult } from '@/lib/nup/nupService';
@@ -236,17 +237,10 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
   // processedPages' own before/after ink-coverage data. Same formula the
   // old engine used internally; kept because it's genuinely useful,
   // user-facing information, not decoration.
-  const inkSavedPct = useMemo(() => {
-    const activePages = LayoutService.getActivePages(processedPages, excludedPages);
-    if (activePages.length === 0) return null;
-    const avgBefore = activePages.reduce((s, p) => s + p.inkCoverageBeforePct, 0) / activePages.length;
-    const avgAfter = activePages.reduce(
-      (s, p) => s + (keepOriginalPages.has(p.pageIndex) ? p.inkCoverageBeforePct : p.inkCoverageAfterPct),
-      0,
-    ) / activePages.length;
-    if (avgBefore <= 0) return null;
-    return Math.max(0, Math.round(((avgBefore - avgAfter) / avgBefore) * 100));
-  }, [processedPages, excludedPages, keepOriginalPages]);
+  const inkSavedPct = useMemo(
+    () => documentInkReductionPct(LayoutService.getActivePages(processedPages, excludedPages), keepOriginalPages),
+    [processedPages, excludedPages, keepOriginalPages],
+  );
 
   // Manual region editor — which page is being edited (null = closed)
   const [editingPageIdx, setEditingPageIdx] = useState<number | null>(null);
