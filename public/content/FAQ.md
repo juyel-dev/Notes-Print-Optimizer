@@ -30,6 +30,9 @@ Savings vary with the source pages and selected N-up layout. The app reports an 
 **Can I reorder or remove pages?**
 Yes. In **Upload**: drag to reorder files / remove a file. In **Optimize**: exclude pages. In **Merge**: drag files, use **Smart Arrange** for series. In **Split**: pick page range or burst every N.
 
+**My printer can't print on both sides. Can I still save paper?**
+Yes. After you build the print PDF (Dark Notes or N-up), open **Printer without double-sided printing?** under the download button. Download **1. Front sides** and print it; put the printed paper back in the tray so the blank side is printed next; then download and print **2. Back sides**. Print 2 sheets first to learn how your printer wants the paper reloaded. If the back sides come out in the wrong order (some printers stack pages face-up), use *back sides in normal order*. With an odd number of sheets, one blank page is added to the back-sides file so the two passes stay in step. The files are made on your device, like everything else.
+
 **What is Smart Arrange?**
 It detects related series like *Calculus 1..13 Class Notes* (numbers, ordinals `2nd`, Roman `I, II`, zero-padding) and orders them naturally — one tap.
 
