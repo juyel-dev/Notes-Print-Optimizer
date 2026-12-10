@@ -12,6 +12,7 @@ import {
 import { WorkflowUIProps } from './types';
 import { UploadArea } from '@/components/UploadArea';
 import { FileNameField } from '@/components/ui/FileNameField';
+import { DuplexPrintHelper } from '@/components/print/DuplexPrintHelper';
 import { FileSequencePanel } from '@/components/FileSequencePanel';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
 import { PageGrid } from '@/components/PageGrid';
@@ -522,6 +523,12 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
                   <Download className="h-4 w-4" />
                   Download Print PDF
                 </Button>
+
+                <DuplexPrintHelper
+                  pdf={layoutResult.result.blob}
+                  baseName={`${printBase}-PrintReady`}
+                  sheets={layoutResult.result.sheets}
+                />
               </div>
 
               <FeedbackSection
