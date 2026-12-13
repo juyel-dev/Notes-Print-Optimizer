@@ -33,6 +33,9 @@ Yes. In **Upload**: drag to reorder files / remove a file. In **Optimize**: excl
 **My printer can't print on both sides. Can I still save paper?**
 Yes. After you build the print PDF (Dark Notes or N-up), open **Printer without double-sided printing?** under the download button. Download **1. Front sides** and print it; put the printed paper back in the tray so the blank side is printed next; then download and print **2. Back sides**. Print 2 sheets first to learn how your printer wants the paper reloaded. If the back sides come out in the wrong order (some printers stack pages face-up), use *back sides in normal order*. With an odd number of sheets, one blank page is added to the back-sides file so the two passes stay in step. The files are made on your device, like everything else.
 
+**I have many lecture PDFs. Can I get one print-ready file for each instead of one big merged file?**
+Yes. In **Dark Notes**, upload your files, then open **Process each file separately (one PDF per file + ZIP)** under the buttons and press **Process N files separately**. Each file is whitened and arranged on its own with your current settings and layout, one after another, and you can download each result or everything as a ZIP. There is no page-by-page review in this mode, so excluded pages and manual white-box fixes are not applied; if a file needs those, process it normally. Everything stays on your device.
+
 **What is Smart Arrange?**
 It detects related series like *Calculus 1..13 Class Notes* (numbers, ordinals `2nd`, Roman `I, II`, zero-padding) and orders them naturally — one tap.
 

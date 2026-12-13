@@ -13,6 +13,8 @@ import { WorkflowUIProps } from './types';
 import { UploadArea } from '@/components/UploadArea';
 import { FileNameField } from '@/components/ui/FileNameField';
 import { DuplexPrintHelper } from '@/components/print/DuplexPrintHelper';
+import { BatchProcessPanel } from '@/components/batch/BatchProcessPanel';
+import { buildEffectiveParams } from '@/lib/workflow/hooks/buildEffectiveParams';
 import { FileSequencePanel } from '@/components/FileSequencePanel';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
 import { PageGrid } from '@/components/PageGrid';
@@ -76,6 +78,10 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
     analysisTimeMs,
     optimizationTimeMs,
   } = state;
+
+  // A batch run owns the (single) processing engine; the normal workflow is blocked while it runs.
+  const [batchRunning, setBatchRunning] = useState(false);
+  const workflowBusy = isProcessing || batchRunning;
 
   const {
     setPhase: setCurrentPhase,
@@ -286,7 +292,7 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
           <div className="animate-enter flex flex-col gap-4 md:gap-5">
 
             <div id="upload-area" className="scroll-mt-4">
-              <UploadArea onFilesUpload={onFilesUpload} isProcessing={isProcessing} compact={uploadedItems.length > 0} />
+              <UploadArea onFilesUpload={onFilesUpload} isProcessing={workflowBusy} compact={uploadedItems.length > 0} />
             </div>
 
             {uploadedItems.length > 0 && (
@@ -304,7 +310,7 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
                   {/* Smart rearrangement: series-aware auto sort + drag & drop */}
                   <FileSequencePanel
                     items={uploadedItems}
-                    isProcessing={isProcessing}
+                    isProcessing={workflowBusy}
                     onMoveItem={onMoveItem}
                     onRemoveItem={onRemoveItem}
                     onReorderItem={onReorderItem}
@@ -331,13 +337,21 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
                     variant="primary"
                     size="lg"
                     onClick={onProceedToPhase2}
-                    disabled={!mergedPdfBytes || isProcessing}
+                    disabled={!mergedPdfBytes || workflowBusy}
                     className="flex-1 md:flex-none"
                   >
                     Whiten PDF
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </ActionBar>
+
+                <BatchProcessPanel
+                  items={uploadedItems}
+                  params={buildEffectiveParams(masterParams, processingToggles)}
+                  layout={state.layoutConfig}
+                  disabled={isProcessing}
+                  onRunningChange={setBatchRunning}
+                />
               </>
             )}
           </div>

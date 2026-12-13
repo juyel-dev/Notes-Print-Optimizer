@@ -23,6 +23,8 @@ This guide covers **every tool**. Tip: use the **search box** at the top — typ
 
 **Tip (Android, installed app): share a PDF straight in.** In WhatsApp, Files or Drive, open a PDF, tap **Share**, and pick **Print Optimizer**. It opens in this tool with your PDF already added. This needs the app installed from Chrome (an app installed before this update may need a day or a reinstall to show up in the share sheet). iPhone/Safari does not support this yet, so use *Select PDF Files* there.
 
+**Many files, one PDF each.** With 2 or more files uploaded, open **Process each file separately** to get a print-ready PDF per file and a ZIP, instead of one merged document. No page-by-page review in this mode.
+
 **Your settings are remembered.** The preset, tuning, paper size, grid, margins and page-number/border choices you make are kept on this device and applied next time (a bar at the top tells you, with **Reset to defaults**). Per-document things such as banner crop and the header title are not remembered. **Menu → Privacy → Clear Cache** forgets them.
 
 ### 2) Enhance Light PDF (for faint scans)
