@@ -14,7 +14,8 @@ export interface IWasmKernels {
   dilateMask(mask: Uint8Array, w: number, h: number, ks: number): void;
   unsharpMask(data: Uint8ClampedArray, w: number, h: number, amt: number): void;
   /**
-   * 1-channel unsharp for strictly B/W data (R=G=B). Optional: older binaries
+   * Unsharp for strictly B/W data (R=G=B), cheaper than unsharpMask. Takes the same RGBA (stride 4)
+   * buffer as unsharpMask, NOT a w*h single-channel buffer (that traps in wasm). Optional: older binaries
    * may lack it; callers feature-detect with `typeof kernels.unsharpMaskBW === 'function'`.
    */
   unsharpMaskBW?(data: Uint8ClampedArray, w: number, h: number, amt: number): void;

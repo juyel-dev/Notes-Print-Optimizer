@@ -222,5 +222,12 @@ export type WorkflowAction =
       optimizationTimeMs?: number;
       layoutTimeMs?: number;
     }
-  // Reset (preserves user preferences: masterParams)
+  // Saved settings restored from this browser (see lib/workflow/savedSettings.ts)
+  | {
+      type: 'HYDRATE_SETTINGS';
+      masterParams: ProcessingParameters;
+      processingToggles: ProcessingToggleState;
+      layoutConfig: LayoutConfig;
+    }
+  // Reset (preserves user preferences: masterParams, processing toggles, layout prefs)
   | { type: 'RESET_WORKFLOW' };

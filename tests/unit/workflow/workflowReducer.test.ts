@@ -398,15 +398,37 @@ describe('workflowReducer', () => {
       expect(reset.masterParams.preset).toBe('PW_DARK_SLIDE');
     });
 
-    it('should reset layoutConfig to defaults', () => {
+    // Contract changed deliberately with "remember my settings" (PR: saved settings): grid / paper /
+    // orientation / margins are the user's standing preferences, like masterParams, so "Start over" keeps
+    // them. Per-document layout fields still reset.
+    it('should keep the user layout preferences (grid, paper, orientation, margins) on reset', () => {
       const changed = workflowReducer(state, {
         type: 'UPDATE_LAYOUT_CONFIG',
-        patch: { gridFormat: '2x4', paperSize: 'LETTER' },
+        patch: { gridFormat: '2x4', paperSize: 'LETTER', orientation: 'LANDSCAPE', innerMarginMm: 3, showPageNumbers: true },
       });
       const reset = workflowReducer(changed, { type: 'RESET_WORKFLOW' });
-      expect(reset.layoutConfig.gridFormat).toBe('2x2');
-      expect(reset.layoutConfig.paperSize).toBe('A4');
-      expect(reset.layoutConfig.orientation).toBe('PORTRAIT');
+      expect(reset.layoutConfig.gridFormat).toBe('2x4');
+      expect(reset.layoutConfig.paperSize).toBe('LETTER');
+      expect(reset.layoutConfig.orientation).toBe('LANDSCAPE');
+      expect(reset.layoutConfig.innerMarginMm).toBe(3);
+      expect(reset.layoutConfig.showPageNumbers).toBe(true);
+    });
+
+    it('should still reset per-document layout fields (header title) on reset', () => {
+      const changed = workflowReducer(state, {
+        type: 'UPDATE_LAYOUT_CONFIG',
+        patch: { headerTitle: 'Physics - Chapter 4' },
+      });
+      const reset = workflowReducer(changed, { type: 'RESET_WORKFLOW' });
+      expect(reset.layoutConfig.headerTitle).toBe('');
+    });
+
+    it('should keep processing toggles on reset', () => {
+      const toggled = workflowReducer(state, {
+        type: 'SET_PROCESSING_TOGGLES',
+        toggles: { ...state.processingToggles, sharpen: true },
+      });
+      expect(workflowReducer(toggled, { type: 'RESET_WORKFLOW' }).processingToggles.sharpen).toBe(true);
     });
   });
 });

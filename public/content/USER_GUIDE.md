@@ -19,7 +19,13 @@ This guide covers **every tool**. Tip: use the **search box** at the top — typ
 1. **Upload & Merge** — Tap *Select PDF Files* or drag PDFs. Add many — they merge in shown order. Use **Smart Arrange** for series (`Calculus 1..13`) or drag to reorder.
 2. **Optimize** — Choose preset or fine-tune **Sharpen / Contrast / Denoise / Background whitening**. Preview one page → *Re-process* single or all. Exclude pages you don't want. Optional: **Manual Whitebox** — draw/ drag boxes (`Drag on the page…` ribbon).
 3. **Layout** — Pick grid `1/2/4/6/8/10-up` (and later N-up tool for `9-up`), paper size/orientation, margins, borders/page numbers. Apply.
-4. **Export** — Download print-ready PDF. Tip: print double-sided for max saving.
+4. **Export** — Download print-ready PDF. Tip: print double-sided for max saving. No double-sided printer? Open **Printer without double-sided printing?** under the download button for a *front sides* file and a *back sides* file (also in N-up).
+
+**Tip (Android, installed app): share a PDF straight in.** In WhatsApp, Files or Drive, open a PDF, tap **Share**, and pick **Print Optimizer**. It opens in this tool with your PDF already added. This needs the app installed from Chrome (an app installed before this update may need a day or a reinstall to show up in the share sheet). iPhone/Safari does not support this yet, so use *Select PDF Files* there.
+
+**Many files, one PDF each.** With 2 or more files uploaded, open **Process each file separately** to get a print-ready PDF per file and a ZIP, instead of one merged document. No page-by-page review in this mode.
+
+**Your settings are remembered.** The preset, tuning, paper size, grid, margins and page-number/border choices you make are kept on this device and applied next time (a bar at the top tells you, with **Reset to defaults**). Per-document things such as banner crop and the header title are not remembered. **Menu → Privacy → Clear Cache** forgets them.
 
 ### 2) Enhance Light PDF (for faint scans)
 
@@ -138,6 +144,6 @@ Paste text → tap **UPPERCASE / lowercase / Title Case / Sentence case / camelC
 
 ## Offline, privacy & help
 
-- **Offline:** after first load, all 14 tools work offline (PWA, `sw.js v39`). Look for *Install* in the menu for Add to Home Screen.
+- **Offline:** after first load, all 14 tools work offline (PWA, `sw.js v40`). Look for *Install* in the menu for Add to Home Screen.
 - **Privacy:** no upload — see **Privacy Policy**. Clear local data via **Menu → Privacy → Clear Cache**.
 - **Help:** **FAQ** in the menu, or contact [myself.juyel.dev@gmail.com](mailto:myself.juyel.dev@gmail.com) / [Telegram](https://t.me/PrintOptimizer_chat).

@@ -7,6 +7,7 @@ import type {
   WorkflowState,
 } from './types';
 import { DEFAULT_PROCESSING_TOGGLES } from './types';
+import { pickLayoutPrefs } from './layoutPrefs';
 
 export const initialLayoutConfig: LayoutConfig = {
   gridFormat: '2x2',
@@ -264,11 +265,21 @@ export function workflowReducer(
         ...(action.layoutTimeMs !== undefined && { layoutTimeMs: action.layoutTimeMs }),
       };
 
-    // Reset — preserves user preferences
+    case 'HYDRATE_SETTINGS':
+      return {
+        ...state,
+        masterParams: action.masterParams,
+        processingToggles: action.processingToggles,
+        layoutConfig: action.layoutConfig,
+      };
+
+    // Reset — preserves user preferences (processing + layout choices); per-document state is cleared
     case 'RESET_WORKFLOW':
       return {
         ...resetTransientState(),
         masterParams: state.masterParams,
+        processingToggles: state.processingToggles,
+        layoutConfig: { ...initialLayoutConfig, ...pickLayoutPrefs(state.layoutConfig) },
       };
 
     default:

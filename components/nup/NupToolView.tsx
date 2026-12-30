@@ -1,5 +1,6 @@
 'use client';
 
+import { DuplexPrintHelper } from '@/components/print/DuplexPrintHelper';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -468,6 +469,13 @@ export const NupToolView: React.FC<NupToolViewProps> = ({ onBack }) => {
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-elevated bg-surface px-5 text-sm font-bold text-ink hover:bg-surface-2">
               <RotateCcw className="h-4 w-4" aria-hidden="true" /> Again
             </button>
+          </div>
+          <div className="mt-3 flex justify-center">
+            <DuplexPrintHelper
+              pdf={result.blob}
+              baseName={sameAsOriginal ? 'original-pages' : `n-up-${format}-${paper.toLowerCase()}-${orientation.toLowerCase()}`}
+              sheets={result.sheets}
+            />
           </div>
           <p className="mt-2 text-center text-[11px] text-ink-faint">{sameAsOriginal ? 'Untouched pages — exactly as uploaded, just merged.' : 'Vector output — text stays razor-sharp at any print size.'}</p>
         </section>

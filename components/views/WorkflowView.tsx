@@ -12,6 +12,9 @@ import {
 import { WorkflowUIProps } from './types';
 import { UploadArea } from '@/components/UploadArea';
 import { FileNameField } from '@/components/ui/FileNameField';
+import { DuplexPrintHelper } from '@/components/print/DuplexPrintHelper';
+import { BatchProcessPanel } from '@/components/batch/BatchProcessPanel';
+import { buildEffectiveParams } from '@/lib/workflow/hooks/buildEffectiveParams';
 import { FileSequencePanel } from '@/components/FileSequencePanel';
 import { BeforeAfterSlider } from '@/components/BeforeAfterSlider';
 import { PageGrid } from '@/components/PageGrid';
@@ -24,6 +27,7 @@ import { EmptyPhaseState } from '@/components/shared/EmptyPhaseState';
 import { buildExcludedSet } from '@/lib/workflow/phaseUtils';
 import { PrintLayoutStep } from '@/components/layout/PrintLayoutStep';
 import { LayoutService } from '@/lib/services/LayoutService';
+import { documentInkReductionPct } from '@/lib/optimizer/inkMath';
 import { ExportService } from '@/lib/services/ExportService';
 import type { NupOptions } from '@/lib/nup/nupLayout';
 import type { BuildResult } from '@/lib/nup/nupService';
@@ -74,6 +78,10 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
     analysisTimeMs,
     optimizationTimeMs,
   } = state;
+
+  // A batch run owns the (single) processing engine; the normal workflow is blocked while it runs.
+  const [batchRunning, setBatchRunning] = useState(false);
+  const workflowBusy = isProcessing || batchRunning;
 
   const {
     setPhase: setCurrentPhase,
@@ -236,17 +244,10 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
   // processedPages' own before/after ink-coverage data. Same formula the
   // old engine used internally; kept because it's genuinely useful,
   // user-facing information, not decoration.
-  const inkSavedPct = useMemo(() => {
-    const activePages = LayoutService.getActivePages(processedPages, excludedPages);
-    if (activePages.length === 0) return null;
-    const avgBefore = activePages.reduce((s, p) => s + p.inkCoverageBeforePct, 0) / activePages.length;
-    const avgAfter = activePages.reduce(
-      (s, p) => s + (keepOriginalPages.has(p.pageIndex) ? p.inkCoverageBeforePct : p.inkCoverageAfterPct),
-      0,
-    ) / activePages.length;
-    if (avgBefore <= 0) return null;
-    return Math.max(0, Math.round(((avgBefore - avgAfter) / avgBefore) * 100));
-  }, [processedPages, excludedPages, keepOriginalPages]);
+  const inkSavedPct = useMemo(
+    () => documentInkReductionPct(LayoutService.getActivePages(processedPages, excludedPages), keepOriginalPages),
+    [processedPages, excludedPages, keepOriginalPages],
+  );
 
   // Manual region editor — which page is being edited (null = closed)
   const [editingPageIdx, setEditingPageIdx] = useState<number | null>(null);
@@ -291,7 +292,7 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
           <div className="animate-enter flex flex-col gap-4 md:gap-5">
 
             <div id="upload-area" className="scroll-mt-4">
-              <UploadArea onFilesUpload={onFilesUpload} isProcessing={isProcessing} compact={uploadedItems.length > 0} />
+              <UploadArea onFilesUpload={onFilesUpload} isProcessing={workflowBusy} compact={uploadedItems.length > 0} />
             </div>
 
             {uploadedItems.length > 0 && (
@@ -309,7 +310,7 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
                   {/* Smart rearrangement: series-aware auto sort + drag & drop */}
                   <FileSequencePanel
                     items={uploadedItems}
-                    isProcessing={isProcessing}
+                    isProcessing={workflowBusy}
                     onMoveItem={onMoveItem}
                     onRemoveItem={onRemoveItem}
                     onReorderItem={onReorderItem}
@@ -336,13 +337,21 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
                     variant="primary"
                     size="lg"
                     onClick={onProceedToPhase2}
-                    disabled={!mergedPdfBytes || isProcessing}
+                    disabled={!mergedPdfBytes || workflowBusy}
                     className="flex-1 md:flex-none"
                   >
                     Whiten PDF
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </ActionBar>
+
+                <BatchProcessPanel
+                  items={uploadedItems}
+                  params={buildEffectiveParams(masterParams, processingToggles)}
+                  layout={state.layoutConfig}
+                  disabled={isProcessing}
+                  onRunningChange={setBatchRunning}
+                />
               </>
             )}
           </div>
@@ -528,6 +537,12 @@ export const WorkflowView: React.FC<WorkflowUIProps> = ({ state, actions, handle
                   <Download className="h-4 w-4" />
                   Download Print PDF
                 </Button>
+
+                <DuplexPrintHelper
+                  pdf={layoutResult.result.blob}
+                  baseName={`${printBase}-PrintReady`}
+                  sheets={layoutResult.result.sheets}
+                />
               </div>
 
               <FeedbackSection

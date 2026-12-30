@@ -37,4 +37,4 @@ For licensing or commercial enquiries: [myself.juyel.dev@gmail.com](mailto:mysel
 
 ---
 
-*© 2026 Juyel Hossain. All Rights Reserved. Product: Print Optimizer v1.2 (sw.js v39, 14 tools, Emerald theme).*
+*© 2026 Juyel Hossain. All Rights Reserved. Product: Print Optimizer v1.2 (sw.js v40, 14 tools, Emerald theme).*

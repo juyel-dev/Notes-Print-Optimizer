@@ -13,7 +13,7 @@ Print Optimizer processes your files **entirely on your device** using your brow
 - **Utility** (QR Studio): QR generation (`qrcode` + styling) and scanning (camera/image/paste via `html5-qrcode`) run locally — camera frames never leave your device.
 - **Text tools** (Word Counter, Case Converter): string transforms run locally.
 
-Your files are **not uploaded** to any server, and no copy is stored remotely. The only exception is something you do on purpose: ticking **Attach Processed PDF** when you send feedback (see section 4). The app works **offline** as a PWA (`sw.js v39` caches 14 tool routes + assets).
+Your files are **not uploaded** to any server, and no copy is stored remotely. The only exception is something you do on purpose: ticking **Attach Processed PDF** when you send feedback (see section 4). The app works **offline** as a PWA (`sw.js v40` caches 14 tool routes + assets).
 
 ## 2. Data we do not collect
 
@@ -27,8 +27,8 @@ Your files are **not uploaded** to any server, and no copy is stored remotely. T
 To make the app work, small amounts of data may be stored locally in your browser:
 
 - **IndexedDB / Cache Storage** — temporary page data and cached assets so processing can resume and the app can load offline.
-- **Service Worker** — caches the app shell and the 14 tool routes for offline use. It only handles same-site GET requests and never caches your documents.
-- **LocalStorage** — theme preference `po:theme` (dark `#020617` vs light `#f4f6fb`) and recent tool state (ephemeral).
+- **Service Worker** — caches the app shell and the 14 tool routes for offline use. It handles same-site GET requests and never caches your documents, with one exception you trigger yourself: on Android, if you use **Share → Print Optimizer** on a PDF, the file is held briefly in this browser's Cache Storage so the tool can pick it up. It is deleted the moment the tool takes it (or after 30 minutes if it is never picked up), a newer share replaces an older one, and it is never uploaded anywhere.
+- **LocalStorage** — theme preference `po:theme` (dark `#020617` vs light `#f4f6fb`), recent tool state (ephemeral), and your last-used print settings `npo.settings.v1` (preset and tuning, paper size, grid, margins, page-number and border options) so the next visit starts where you left off. It never contains your files, page content or document titles. **Reset to defaults** (shown when saved settings are applied) or **Menu → Privacy → Clear Cache** removes it.
 
 This data stays on your device. Remove it anytime via **Menu → Privacy → Clear Cache**, or via browser *Clear site data*.
 

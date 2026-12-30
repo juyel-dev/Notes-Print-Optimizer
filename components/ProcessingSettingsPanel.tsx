@@ -1,5 +1,6 @@
 'use client';
 
+import { PRESET_LABELS } from '@/lib/workflow/savedSettings';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import type { ProcessingParameters } from '@/lib/optimizer/types';
 import type { ProcessingToggleState } from '@/lib/workflow/types';
@@ -28,15 +29,6 @@ interface ProcessingSettingsPanelProps {
   isPreviewProcessing: boolean;
   onResetSettings: () => void;
 }
-
-const PRESET_LABELS: Record<string, string> = {
-  AUTO_ADAPTIVE: 'Auto Adaptive',
-  PW_DARK_SLIDE: 'Dark Slide',
-  LIGHT_HANDWRITTEN: 'Light Handwritten',
-  SCREENSHOT_PRINT: 'Screenshot Print',
-  INK_SAVER_EXTREME: 'Ink Saver Extreme',
-  DIAGRAM_HIGH_CONTRAST: 'Diagram Hi-Contrast',
-};
 
 /* -- Rotary Knob for Sharpen — w-8 h-8, space-saving -- */
 const RotaryKnob: React.FC<{

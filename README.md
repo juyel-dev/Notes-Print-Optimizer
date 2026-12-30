@@ -113,7 +113,7 @@ Do not skip a step. Do not claim "already verified" without evidence.
 3. Route already works via `app/(app)/tools/[slug]/page.tsx` (`generateStaticParams` from registry). No extra page needed.
 4. Add `CATEGORY_ORDER` placement if new category — and update `ToolsBox.tsx:labelMap`.
 5. Add OG card `public/og/<slug>.png` (1200×630) and list it in `OG_CARD_NAMES` (`lib/site.ts`). Optional — without a card the tool falls back to `home.png`.
-6. Bump `VERSION` in `public/sw.js:1` (`v39` at HEAD) so precache invalidates.
+6. Bump `VERSION` in `public/sw.js:1` (`v40` at HEAD) so precache invalidates.
 7. Update human docs: `public/content/ABOUT.md`, `FAQ.md`, `USER_GUIDE.md`, `WHATS_NEW.md`, root `CHANGELOG.md`.
 
 **Never:** rename a `slug` casually (URL contract, sitemap, SW, OG all break), duplicate `seoTitle`/`seoDescription`, reuse alias `password` without scoping (already collides `protect` vs `password-gen` — test aliases), or add a network tool without `SECURITY.md` review.
@@ -123,7 +123,7 @@ Helpers: `toolHref(mode)` → `/tools/<slug>/`, `getToolBySlug`, `slugForMode`, 
 ## 6. PWA & Service Worker
 
 - **Manifest:** `app/manifest.ts` — `id/start_url/scope = BASE_PATH + /`, `name Print Optimizer`, no manifest `theme_color` (nav bar follows the phone's light/dark mode; status bar via meta theme-color set by `THEME_INIT_SCRIPT` in `app/layout.tsx`), `background #020617`, `display standalone`, icons `icon-192-v2.png / icon-512-v2.png / icon-maskable-v2.svg` (cache-busted `-v2` — never reuse name).
-- **SW:** `public/sw.js` — `VERSION='v39'` → `CACHE='npo-v39'` (renamed 2026-09 from `pw-optimizer-*`, see identity note above) + `STATIC`/`DYNAMIC` variants. `BASE` derived from `self.location.pathname` for subpath deploys. `PRECACHE_URLS = [/, /offline/, ...TOOL_ROUTES, icons, vendor/pdf*.mjs, wasm/npo_wasm.*]`.
+- **SW:** `public/sw.js` — `VERSION='v40'` → `CACHE='npo-v40'` (renamed 2026-09 from `pw-optimizer-*`, see identity note above) + `STATIC`/`DYNAMIC` variants. `BASE` derived from `self.location.pathname` for subpath deploys. `PRECACHE_URLS = [/, /offline/, ...TOOL_ROUTES, icons, vendor/pdf*.mjs, wasm/npo_wasm.*]`.
   - `install`: `skipWaiting` + `Promise.allSettled(precache)` — deliberate for 100% offline (see comment `public/sw.js:1`).
   - `activate`: delete any cache key not in the current version's keep-set (auto-purges old-prefix caches too).
   - `fetch`: navigate `network-first → DYNAMIC_CACHE → /offline/ 503 html`; wasm `network-first → STATIC_CACHE`; static assets (js/css/png/svg/mjs/woff) `cache-first`; else `stale-while-revalidate`; `message SKIP_WAITING`.
@@ -159,7 +159,7 @@ lib/
   content/                   FAQ parser + JSON-LD
   enhance/ / protect/ / tomerge/ / tosplit/ / toimages/ / img2pdf/ / compress/ / organize/
 public/
-  sw.js (v39), icon-*-v2.png, vendor/pdf*.mjs, wasm/npo_wasm.*, content/*.md (8 human docs), fixtures/
+  sw.js (v40), icon-*-v2.png, vendor/pdf*.mjs, wasm/npo_wasm.*, content/*.md (8 human docs), fixtures/
 tests/
   unit/ (26 suites incl. whiteBox, manualWhiteBox, siteContract, toolSearch)  | integration/ | stress/ | smoke/ (Playwright) | benchmarks/ (BASELINE, ENGINEERING_ASSESSMENT) | fixtures/pdf/ (4 PDFs + pdfGoldens.json)
 wasm/                        Rust source (wasm/src) → public/wasm/npo_wasm_bg.wasm (30,606 B)

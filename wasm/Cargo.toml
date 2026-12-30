@@ -11,7 +11,9 @@ wasm-bindgen = { version = "0.2", features = ["enable-interning"] }
 
 [profile.release]
 lto = true
-opt-level = "z"
+# Speed over size: "z" disables loop vectorisation/inlining. "3" is 1.5-2.5x faster on
+# the pixel kernels and the output is byte-identical (see CHANGELOG, Performance).
+opt-level = 3
 strip = true
 codegen-units = 1
 
