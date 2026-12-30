@@ -96,7 +96,7 @@ function BeforeAfterDemo() {
 export const LandingHero: React.FC = () => (
   <section
     aria-label="Print Optimizer — made for students"
-    className="grid grid-cols-1 items-center gap-5 pb-0 pt-0 sm:gap-8 sm:pb-4 sm:pt-4 md:grid-cols-2 md:gap-14 md:py-10"
+    className="hero-dot-grid grid grid-cols-1 items-center gap-5 pb-0 pt-0 sm:gap-8 sm:pb-4 sm:pt-4 md:grid-cols-2 md:gap-14 md:py-10"
   >
     <div className="flex min-w-0 flex-col items-start gap-3.5 sm:gap-5 md:gap-6">
       <span className="hidden items-center gap-2 rounded-full border border-elevated px-3.5 py-1.5 text-xs font-semibold text-primary-soft sm:text-[13px] md:inline-flex">
@@ -178,8 +178,8 @@ export const LandingHero: React.FC = () => (
         className="pointer-events-none absolute -inset-5 -z-10 hidden rounded-[36px] md:block"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent 55%), radial-gradient(color-mix(in srgb, var(--color-ink) 14%, transparent) 1px, transparent 1px)',
-          backgroundSize: 'auto, 20px 20px',
+            'radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent 55%)',
+          backgroundSize: 'auto',
         }}
       />
       <BeforeAfterDemo />
