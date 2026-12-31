@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "landing": "node scripts/landing.mjs",
     "build": "next build && node scripts/postbuild-strip-devtools.js",
     "start": "next start",
     "lint": "eslint .",
