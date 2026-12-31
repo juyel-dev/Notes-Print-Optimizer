@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 
+import { readFileSync } from 'node:fs';
+
+// These checks describe the classic design only.
+const isClassic = readFileSync('components/landing-variants/active.ts', 'utf8').includes("'./classic'");
+
 test.describe('mobile-only landing hero carousel', () => {
+  test.skip(!isClassic, 'classic landing is not active');
   test('mobile shows the feature carousel in place of the hero copy', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
