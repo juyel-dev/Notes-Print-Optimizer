@@ -38,19 +38,19 @@ export default function manifest(): MetadataRoute.Manifest {
     },
     icons: [
       {
-        src: `${basePath}/icon-192-v2.png`,
+        src: `${basePath}/icon-192-v3.png`,
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: `${basePath}/icon-512-v2.png`,
+        src: `${basePath}/icon-512-v3.png`,
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: `${basePath}/icon-maskable-v2.png`,
+        src: `${basePath}/icon-maskable-v3.png`,
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',

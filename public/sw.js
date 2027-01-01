@@ -1,4 +1,4 @@
-const VERSION = 'v40';
+const VERSION = 'v41';
 const CACHE = `npo-${VERSION}`;
 const STATIC_CACHE = `npo-static-${VERSION}`;
 const DYNAMIC_CACHE = `npo-dynamic-${VERSION}`;
@@ -44,10 +44,10 @@ const PRECACHE_URLS = [
   `${BASE}/offline/`,
   ...TOOL_ROUTES.map((route) => `${BASE}${route}`),
   `${BASE}/icon.svg`,
-  `${BASE}/icon-192-v2.png`,
-  `${BASE}/icon-512-v2.png`,
-  `${BASE}/icon-maskable-v2.png`,
-  `${BASE}/icon-maskable-v2.svg`,
+  `${BASE}/icon-192-v3.png`,
+  `${BASE}/icon-512-v3.png`,
+  `${BASE}/icon-maskable-v3.png`,
+  `${BASE}/icon-maskable-v3.svg`,
   `${BASE}/vendor/pdf.worker.min.mjs`,
   `${BASE}/vendor/pdf.min.mjs`,
   `${BASE}/wasm/npo_wasm.js`,
