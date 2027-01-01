@@ -21,7 +21,7 @@ import { join, resolve } from 'node:path';
 
 const publicDir = join(process.cwd(), 'public');
 const masterPath = join(publicDir, 'icon-master.png');
-const MASKABLE_BG = '#ffd600'; // same yellow as the artwork
+const MASKABLE_BG = '#3654d9'; // same cobalt as the artwork
 const MASKABLE_ART_SCALE = 0.84; // Android safe zone: content within ~66-80% circle
 
 const srcArgIdx = process.argv.indexOf('--src');
