@@ -218,7 +218,8 @@ h1, h2, h3 {
 .font-display, [class*="font-display"] {
   letter-spacing: -0.02em;
 }
-p {
+/* Unlayered rules beat Tailwind utilities, so leave .truncate paragraphs alone. */
+p:not(.truncate) {
   text-wrap: pretty;
   overflow-wrap: break-word;
   word-break: break-word;
@@ -446,4 +447,18 @@ details.faq-item[open]::details-content {
 }
 @keyframes enhance-skeleton-sweep {
   to { transform: translateX(390%) skewX(-16deg); }
+}
+
+/* Phones: iOS zooms into any field under 16px and leaves the page pannable. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* Never pan sideways. */
+html, body { overflow-x: clip; }
+
+/* Installed app behaves like a native app: scroll, but no pinch or double-tap zoom. Browser tabs keep zoom. */
+@media (display-mode: standalone) {
+  html, body, body * { touch-action: pan-x pan-y; }
+  body .select-none-touch { touch-action: none; }
 }
