@@ -17,7 +17,7 @@ Adding a tool = 7 atomic steps (see `README.md §5`):
 3. `generateStaticParams` auto-works — no page needed
 4. `CATEGORY_ORDER` + `ToolsBox.tsx:labelMap` if new category
 5. OG card `public/og/<slug>.png` (1200×630) + `OG_CARD_NAMES` in `lib/site.ts` — same repo, no external image repo
-6. `public/sw.js:VERSION++` (`v40` at HEAD)
+6. `public/sw.js:VERSION++` (`v41` at HEAD)
 7. Human docs: `public/content/*` + `CHANGELOG.md`
 
 Renaming a `slug` is a **breaking URL change**.

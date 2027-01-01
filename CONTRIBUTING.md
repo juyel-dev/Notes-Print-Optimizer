@@ -124,3 +124,6 @@ Keep one logical change per commit. Never mix.
 ## 9. License
 
 Contributions licensed under JSL v1.0. See `LICENSE` and `public/content/JSL_LICENSE.md`.
+
+## App icon
+Sources live in `brand/`. Switch with `node scripts/apply-icon-art.mjs --src brand/icon-classic.png` (old) or `--src brand/icon-neo.svg` (new), then bump `VERSION` in `public/sw.js`.

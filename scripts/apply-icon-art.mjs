@@ -2,10 +2,10 @@
  * Canonical icon pipeline — single source: public/icon-master.png
  *
  * Regenerates every icon asset from the master artwork:
- *   icon-512-v2.png, icon-192-v2.png          (PWA + layout icons)
+ *   icon-512-v3.png, icon-192-v3.png          (PWA + layout icons)
  *   favicon-32x32.png, favicon-48x48.png,
  *   favicon.ico (16/32/48), apple-icon.png    (browser favicons)
- *   icon-maskable-v2.png/.svg                 (Android adaptive, safe-zone)
+ *   icon-maskable-v3.png/.svg                 (Android adaptive, safe-zone)
  *   icon.svg                                  (generic SVG favicon wrapper)
  *
  * Usage:
@@ -21,8 +21,8 @@ import { join, resolve } from 'node:path';
 
 const publicDir = join(process.cwd(), 'public');
 const masterPath = join(publicDir, 'icon-master.png');
-const MASKABLE_BG = '#d4beff'; // sampled from the artwork's lavender hexagon
-const MASKABLE_ART_SCALE = 0.72; // Android safe zone: content within ~66-80% circle
+const MASKABLE_BG = '#ffd600'; // same yellow as the artwork
+const MASKABLE_ART_SCALE = 0.84; // Android safe zone: content within ~66-80% circle
 
 const srcArgIdx = process.argv.indexOf('--src');
 const srcPath = srcArgIdx > -1 ? resolve(process.argv[srcArgIdx + 1]) : null;
@@ -67,7 +67,7 @@ async function appleIcon() {
   const size = 180;
   const c = createCanvas(size, size);
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = MASKABLE_BG;
   ctx.fillRect(0, 0, size, size);
   ctx.drawImage(img, 0, 0, size, size);
   return c.toBuffer('image/png');
@@ -114,11 +114,11 @@ function buildIco(entries) {
 if (srcPath) await buildMasterFromSource();
 
 const png512 = await resizePng(512);
-writeFileSync(join(publicDir, 'icon-512-v2.png'), png512);
-console.log('icon-512-v2.png');
+writeFileSync(join(publicDir, 'icon-512-v3.png'), png512);
+console.log('icon-512-v3.png');
 
-writeFileSync(join(publicDir, 'icon-192-v2.png'), await resizePng(192));
-console.log('icon-192-v2.png');
+writeFileSync(join(publicDir, 'icon-192-v3.png'), await resizePng(192));
+console.log('icon-192-v3.png');
 
 const icoEntries = [];
 for (const s of [16, 32, 48]) {
@@ -133,9 +133,9 @@ writeFileSync(join(publicDir, 'apple-icon.png'), await appleIcon());
 console.log('apple-icon.png');
 
 const maskable = await maskablePng();
-writeFileSync(join(publicDir, 'icon-maskable-v2.png'), maskable);
-writeFileSync(join(publicDir, 'icon-maskable-v2.svg'), svgWrapper(maskable, 512));
-console.log('icon-maskable-v2.png/.svg');
+writeFileSync(join(publicDir, 'icon-maskable-v3.png'), maskable);
+writeFileSync(join(publicDir, 'icon-maskable-v3.svg'), svgWrapper(maskable, 512));
+console.log('icon-maskable-v3.png/.svg');
 
 writeFileSync(join(publicDir, 'icon.svg'), svgWrapper(png512, 512));
 console.log('icon.svg');

@@ -80,12 +80,12 @@ export const metadata: Metadata = {
         sizes: '48x48',
       },
       {
-        url: `${withBase('/icon-192-v2.png')}`,
+        url: `${withBase('/icon-192-v3.png')}`,
         type: 'image/png',
         sizes: '192x192',
       },
       {
-        url: `${withBase('/icon-512-v2.png')}`,
+        url: `${withBase('/icon-512-v3.png')}`,
         type: 'image/png',
         sizes: '512x512',
       },
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
         sizes: '180x180',
       },
       {
-        url: `${withBase('/icon-512-v2.png')}`,
+        url: `${withBase('/icon-512-v3.png')}`,
         type: 'image/png',
         sizes: '512x512',
       },
@@ -107,7 +107,7 @@ export const metadata: Metadata = {
       {
         rel: 'mask-icon',
         color: '#3654D9',
-        url: `${withBase('/icon-maskable-v2.svg')}`,
+        url: `${withBase('/icon-maskable-v3.svg')}`,
       },
     ],
   },
@@ -117,7 +117,7 @@ export const metadata: Metadata = {
     title: 'Print Optimizer',
     startupImage: [
       {
-        url: `${withBase('/icon-512-v2.png')}`,
+        url: `${withBase('/icon-512-v3.png')}`,
         media:
           '(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)',
       },
