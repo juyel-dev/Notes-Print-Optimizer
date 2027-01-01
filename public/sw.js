@@ -1,4 +1,4 @@
-const VERSION = 'v41';
+const VERSION = 'v42';
 const CACHE = `npo-${VERSION}`;
 const STATIC_CACHE = `npo-static-${VERSION}`;
 const DYNAMIC_CACHE = `npo-dynamic-${VERSION}`;
@@ -60,13 +60,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await Promise.allSettled(
-        PRECACHE_URLS.map((url) =>
-          cache.add(url).catch(() => {
-            console.warn('[SW] Failed to precache:', url);
-          }),
-        ),
-      );
+      // One at a time: parallel precaching competes with the first page load on slow phones.
+      for (const url of PRECACHE_URLS) {
+        await cache.add(url).catch(() => console.warn('[SW] Failed to precache:', url));
+      }
     })(),
   );
 });
@@ -158,7 +155,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          const networkResponse = await fetch(request);
+          const network = fetch(request);
+          const saved = await caches.match(request);
+          const networkResponse = saved
+            ? await Promise.race([network, new Promise((done) => setTimeout(() => done(saved.clone()), 6000))])
+            : await network;
           if (networkResponse.ok) {
             const cache = await caches.open(DYNAMIC_CACHE);
             cache.put(request, networkResponse.clone());
@@ -209,7 +210,7 @@ self.addEventListener('fetch', (event) => {
         const cached = await caches.match(request);
         if (cached) return cached;
         try {
-          const res = await fetch(request);
+          const res = await fetch(request).catch(() => fetch(request));
           if (res.ok) {
             const cache = await caches.open(STATIC_CACHE);
             cache.put(request, res.clone());

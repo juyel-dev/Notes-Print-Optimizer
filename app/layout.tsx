@@ -154,6 +154,9 @@ export const viewport: Viewport = {
 // for every inline script, keep 'unsafe-inline' for script-src.
 // If you edit this script, no CSP hash regeneration is needed while
 // 'unsafe-inline' is present.
+/* If an app file fails to load (weak network on first open), reload once by itself. */
+const LOAD_RECOVERY_SCRIPT = `(function(){addEventListener('error',function(e){var t=e.target,u=t&&(t.src||t.href);if(!u||u.indexOf('/_next/')<0||!navigator.onLine)return;try{var k='po:reloaded',n=Date.now();if(n-Number(sessionStorage.getItem(k)||0)<60000)return;sessionStorage.setItem(k,String(n));location.reload()}catch(x){}},true)})()`;
+
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('po:theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f7f5ef':'#020617')}catch(e){}})()`;
 
 export default function RootLayout({
@@ -168,6 +171,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: LOAD_RECOVERY_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <meta
           httpEquiv="Content-Security-Policy"
