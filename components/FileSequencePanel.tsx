@@ -155,7 +155,7 @@ export const FileSequencePanel: React.FC<FileSequencePanelProps> = ({
                 handleDrop(idx);
               }}
               onDragEnd={resetDrag}
-              className={`flex items-center justify-between rounded-xl border bg-bg transition-colors ${rowPad} ${
+              className={`flex flex-wrap items-center justify-end gap-2 rounded-xl border bg-bg transition-colors ${rowPad} ${
                 isDragging
                   ? 'cursor-grabbing border-primary opacity-50'
                   : isOver
@@ -163,7 +163,7 @@ export const FileSequencePanel: React.FC<FileSequencePanelProps> = ({
                     : 'cursor-grab border-surface-2 hover:bg-surface-2/50'
               }`}
             >
-              <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex min-w-0 flex-1 basis-44 items-center gap-2.5">
                 <GripVertical className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary-strong/30 text-xs font-bold text-primary-soft">
                   {idx + 1}
